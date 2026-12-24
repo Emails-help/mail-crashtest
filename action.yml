@@ -1,0 +1,30 @@
+name: Mail Crash Test
+description: Runs your mail code against broken SMTP, IMAP and POP3 servers and reports what it did wrong.
+author: Emails.help
+branding: { icon: mail, color: red }
+inputs:
+  protocol: { description: "smtp, imap or pop3", required: true }
+  command: { description: "Command that sends or reads one message. Runs in bash.", required: true }
+  security: { description: "tls, starttls or both", default: "tls,starttls" }
+  limit: { description: "Seconds before a waiting client is stopped", default: "60" }
+  allow: { description: "Known failures, separated by commas", default: "" }
+  strict: { description: "true: warnings fail the job too", default: "false" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CT_PROTOCOL: ${{ inputs.protocol }}
+        CT_COMMAND: ${{ inputs.command }}
+        CT_SECURITY: ${{ inputs.security }}
+        CT_LIMIT: ${{ inputs.limit }}
+        CT_ALLOW: ${{ inputs.allow }}
+        CT_STRICT: ${{ inputs.strict }}
+      run: |
+        args=(run --protocol "$CT_PROTOCOL" --security "$CT_SECURITY" --limit "$CT_LIMIT" --markdown "$RUNNER_TEMP/mail-crashtest.md")
+        [ -n "$CT_ALLOW" ] && args+=(--allow "$CT_ALLOW")
+        [ "$CT_STRICT" = true ] && args+=(--strict)
+        code=0
+        node "$GITHUB_ACTION_PATH/bin/mail-crashtest.js" "${args[@]}" -- bash -c "$CT_COMMAND" || code=$?
+        [ -f "$RUNNER_TEMP/mail-crashtest.md" ] && cat "$RUNNER_TEMP/mail-crashtest.md" >> "$GITHUB_STEP_SUMMARY"
+        exit $code

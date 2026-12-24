@@ -1,0 +1,21 @@
+{
+  "name": "mail-crashtest",
+  "version": "0.1.0",
+  "description": "Runs your mail code against broken IMAP, POP3 and SMTP servers and tells you what it did wrong.",
+  "type": "module",
+  "bin": { "mail-crashtest": "bin/mail-crashtest.js" },
+  "exports": { ".": "./src/index.js", "./scenarios.json": "./scenarios.json" },
+  "files": ["bin", "src", "scenarios.json", "README.md", "SCENARIOS.md", "CHANGELOG.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "docs": "node src/docs.js",
+    "prepack": "node src/docs.js --check"
+  },
+  "keywords": ["smtp", "imap", "pop3", "email", "testing", "tls", "starttls", "fault-injection", "mail-client", "ci"],
+  "homepage": "https://emails.help/mail-crashtest",
+  "repository": { "type": "git", "url": "git+https://github.com/Emails-help/mail-crashtest.git" },
+  "bugs": "https://github.com/Emails-help/mail-crashtest/issues",
+  "author": "Emails.help <contact@emails.help> (https://emails.help)",
+  "license": "MIT"
+}
