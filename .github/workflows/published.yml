@@ -1,0 +1,14 @@
+name: Published version
+# Uses the Action the way the README says, so a missing tag shows up here first.
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  readme-example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Emails-help/mail-crashtest@v0.1.0
+        with: { protocol: smtp, command: python3 examples/send.py }
